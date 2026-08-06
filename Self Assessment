@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Leadership & Integrity Audit</title>
+<style>
+  :root{
+    --bg:#0F172A;
+    --card:#1E293B;
+    --card-2:#16213a;
+    --gold:#F59E0B;
+    --gold-soft:rgba(245,158,11,0.14);
+    --white:#F8FAFC;
+    --muted:#94A3B8;
+    --line:#2A3A55;
+    --danger:#EF4444;
+    --font-display:'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:'JetBrains Mono', 'SF Mono', Consolas, monospace;
+  }
+
+  @font-face{
+    font-family:'Fraunces';
+    src:local('Georgia');
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html,body{
+    background:var(--bg);
+    color:var(--white);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(245,158,11,0.07), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(245,158,11,0.05), transparent 40%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  #app{
+    width:100%;
+    max-width:640px;
+  }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px;
+    height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+
+  .view{
+    display:none;
+    animation: viewIn 0.5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .view.active{display:block;}
+
+  @keyframes viewIn{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .view{animation:none;}
+  }
+
+  /* ---------- WELCOME ---------- */
+  .welcome-card{
+    background:linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:56px 44px;
+    text-align:left;
+  }
+
+  h1.title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(30px, 5.5vw, 44px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    margin-bottom:20px;
+    font-style:italic;
+  }
+  h1.title .no-italic{font-style:normal; color:var(--gold);}
+
+  .subtitle{
+    font-size:16px;
+    line-height:1.6;
+    color:var(--muted);
+    max-width:52ch;
+    margin-bottom:34px;
+  }
+
+  .stat-row{
+    display:flex;
+    gap:28px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    font-family:var(--font-mono);
+  }
+  .stat .num{
+    font-size:22px;
+    color:var(--gold);
+    font-weight:600;
+    display:block;
+  }
+  .stat .label{
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+  }
+
+  button{
+    font-family:var(--font-body);
+    cursor:pointer;
+    border:none;
+    outline:none;
+  }
+  button:focus-visible, input:focus-visible, label:focus-within{
+    outline:2px solid var(--gold);
+    outline-offset:3px;
+  }
+
+  .btn-primary{
+    background:var(--gold);
+    color:#1a1206;
+    font-weight:700;
+    font-size:15px;
+    padding:16px 30px;
+    border-radius:10px;
+    letter-spacing:0.01em;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    box-shadow:0 8px 24px -8px rgba(245,158,11,0.5);
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 28px -8px rgba(245,158,11,0.6);
+  }
+  .btn-primary:active{transform:translateY(0);}
+  .btn-primary:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+  }
+
+  .btn-full{width:100%; display:block; text-align:center;}
+
+  /* ---------- QUESTIONNAIRE ---------- */
+  .quiz-shell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:40px 36px;
+  }
+
+  .progress-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:14px;
+  }
+  .progress-header .qcount{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:0.04em;
+  }
+  .progress-header .qcount b{color:var(--gold); font-weight:600;}
+
+  .progress-track{
+    width:100%;
+    height:4px;
+    background:var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:36px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, #B45309, var(--gold));
+    border-radius:4px;
+    transition:width 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .question-text{
+    font-family:var(--font-display);
+    font-size:clamp(20px,3.4vw,25px);
+    line-height:1.35;
+    margin-bottom:32px;
+    min-height:2.7em;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:28px;
+  }
+
+  .option{
+    position:relative;
+  }
+  .option input{
+    position:absolute;
+    opacity:0;
+    width:100%;
+    height:100%;
+    margin:0;
+    cursor:pointer;
+  }
+  .option label{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 20px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:rgba(255,255,255,0.015);
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    font-size:15px;
+    font-weight:500;
+  }
+  .option label:hover{
+    border-color:rgba(245,158,11,0.5);
+    background:var(--gold-soft);
+  }
+  .option input:checked + label{
+    border-color:var(--gold);
+    background:var(--gold-soft);
+    color:var(--gold);
+  }
+  .option .dot{
+    width:16px; height:16px;
+    border-radius:50%;
+    border:1.5px solid var(--muted);
+    flex-shrink:0;
+    position:relative;
+    transition:border-color 0.15s ease;
+  }
+  .option input:checked + label .dot{
+    border-color:var(--gold);
+  }
+  .option input:checked + label .dot::after{
+    content:'';
+    position:absolute;
+    inset:3px;
+    border-radius:50%;
+    background:var(--gold);
+  }
+
+  .quiz-nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    font-size:14px;
+    padding:10px 6px;
+    transition:color 0.15s ease;
+  }
+  .btn-ghost:hover{color:var(--white);}
+  .btn-ghost:disabled{opacity:0; pointer-events:none;}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(6,10,20,0.75);
+    backdrop-filter:blur(6px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+    animation:fadeIn 0.3s ease both;
+  }
+  .modal-overlay.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+
+  .modal-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:40px 34px;
+    max-width:440px;
+    width:100%;
+    animation:modalIn 0.4s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes modalIn{
+    from{opacity:0; transform:translateY(20px) scale(0.98);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  .modal-card h2{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:24px;
+    margin-bottom:8px;
+    line-height:1.25;
+  }
+  .modal-card .modal-sub{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:26px;
+    line-height:1.5;
+  }
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:7px;
+    font-family:var(--font-mono);
+  }
+  .field input[type=text], .field input[type=email], .field input[type=tel]{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:13px 14px;
+    color:var(--white);
+    font-size:15px;
+    font-family:var(--font-body);
+    transition:border-color 0.15s ease;
+  }
+  .field input:focus{border-color:var(--gold);}
+  .field input::placeholder{color:#4B5A78;}
+
+  .consent-row{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin:20px 0 24px;
+  }
+  .consent-row input{
+    margin-top:3px;
+    accent-color:var(--gold);
+    width:16px; height:16px;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .consent-row label{
+    font-size:12px;
+    line-height:1.55;
+    color:var(--muted);
+    cursor:pointer;
+  }
+
+  .field-error{
+    font-size:12px;
+    color:var(--danger);
+    margin-top:6px;
+    display:none;
+  }
+
+  /* ---------- RESULTS ---------- */
+  .results-header{
+    text-align:center;
+    padding:8px 0 36px;
+  }
+  .results-header .eyebrow{justify-content:center;}
+  .results-header .eyebrow::before{display:none;}
+
+  .ring-wrap{
+    position:relative;
+    width:200px; height:200px;
+    margin:0 auto 22px;
+  }
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring-bg{fill:none; stroke:var(--line); stroke-width:10;}
+  .ring-fill{
+    fill:none;
+    stroke:var(--gold);
+    stroke-width:10;
+    stroke-linecap:round;
+    stroke-dasharray:502.4;
+    stroke-dashoffset:502.4;
+    transition:stroke-dashoffset 1.4s cubic-bezier(.16,.8,.2,1);
+  }
+  .ring-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .ring-center .score-num{
+    font-family:var(--font-display);
+    font-size:46px;
+    font-weight:600;
+    line-height:1;
+  }
+  .ring-center .score-pct{
+    font-size:13px;
+    color:var(--muted);
+    font-family:var(--font-mono);
+    margin-top:4px;
+  }
+
+  .archetype-badge{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    background:var(--gold-soft);
+    border:1px solid rgba(245,158,11,0.35);
+    padding:6px 14px;
+    border-radius:100px;
+    margin-bottom:14px;
+  }
+
+  .archetype-title{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:clamp(26px,5vw,36px);
+    margin-bottom:8px;
+  }
+  .archetype-subtitle{
+    color:var(--muted);
+    font-size:14px;
+    max-width:44ch;
+    margin:0 auto;
+  }
+
+  .breakdown-section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 26px;
+    margin-bottom:16px;
+  }
+  .breakdown-section .sec-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+    display:block;
+  }
+  .breakdown-section p{
+    font-size:14.5px;
+    line-height:1.65;
+    color:#CBD5E1;
+  }
+  .breakdown-section.cost p{color:#f0b4ae}
+  .breakdown-section.cost{border-color:rgba(239,68,68,0.25); background:rgba(239,68,68,0.05);}
+  .breakdown-section.cost .sec-label{color:#F87171;}
+
+  .action-list{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .action-list li{
+    display:flex;
+    gap:12px;
+    font-size:14.5px;
+    line-height:1.55;
+    color:#CBD5E1;
+  }
+  .action-list li .mark{
+    color:var(--gold);
+    flex-shrink:0;
+    font-family:var(--font-mono);
+    margin-top:1px;
+  }
+
+  .final-cta{
+    margin-top:28px;
+    text-align:center;
+  }
+  .final-cta .btn-primary{width:100%;}
+  .final-cta .microcopy{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:14px;
+  }
+
+  @media (max-width:520px){
+    .welcome-card, .quiz-shell{padding:34px 24px;}
+    .modal-card{padding:30px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- WELCOME -->
+  <div class="view active" id="view-welcome">
+    <div class="welcome-card">
+      <div class="eyebrow">Diagnostic · 17 Questions · 3 Minutes</div>
+      <h1 class="title">The Leadership <span class="no-italic">&amp;</span> Integrity Audit</h1>
+      <p class="subtitle">A 17-question diagnostic designed for ambitious Christian men to measure the alignment between public success and private discipline.</p>
+      <div class="stat-row">
+        <div class="stat"><span class="num">17</span><span class="label">Questions</span></div>
+        <div class="stat"><span class="num">~3min</span><span class="label">To Complete</span></div>
+        <div class="stat"><span class="num">4</span><span class="label">Archetypes</span></div>
+      </div>
+      <button class="btn-primary btn-full" id="btn-begin">Begin Audit</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="view" id="view-quiz">
+    <div class="quiz-shell">
+      <div class="progress-header">
+        <span class="qcount">Question <b id="qnum">1</b> of 17</span>
+        <span class="qcount" id="qpercent">6%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-wrap"></div>
+      <div class="quiz-nav">
+        <button class="btn-ghost" id="btn-prev">← Previous</button>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="view" id="view-results">
+    <div class="results-header">
+      <div class="eyebrow">Your Results</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 180 180">
+          <circle class="ring-bg" cx="90" cy="90" r="80"></circle>
+          <circle class="ring-fill" id="ring-fill" cx="90" cy="90" r="80"></circle>
+        </svg>
+        <div class="ring-center">
+          <span class="score-num" id="score-num">0</span>
+          <span class="score-pct">INTEGRITY SCORE</span>
+        </div>
+      </div>
+      <div class="archetype-badge" id="archetype-badge">Archetype</div>
+      <div class="archetype-title" id="archetype-title"></div>
+      <div class="archetype-subtitle" id="archetype-subtitle"></div>
+    </div>
+
+    <div class="breakdown-section">
+      <span class="sec-label">The Mirror — Diagnosis</span>
+      <p id="mirror-text"></p>
+    </div>
+
+    <div class="breakdown-section cost">
+      <span class="sec-label">The Cost of the Gap</span>
+      <p id="cost-text"></p>
+    </div>
+
+    <div class="breakdown-section">
+      <span class="sec-label">Your Action Plan</span>
+      <ul class="action-list" id="action-list"></ul>
+    </div>
+
+    <div class="final-cta">
+      <button class="btn-primary" id="btn-final-cta"></button>
+      <p class="microcopy">Your results have been saved. No spam — ever.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- LEAD CAPTURE MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+    <h2>Your Integrity Score &amp; Archetype Are Ready</h2>
+    <p class="modal-sub">Enter your details to unlock your personalized breakdown and action plan.</p>
+
+    <div class="field">
+      <label for="input-name">First Name</label>
+      <input type="text" id="input-name" placeholder="John">
+      <div class="field-error" id="err-name">Please enter your first name.</div>
+    </div>
+    <div class="field">
+      <label for="input-email">Email Address</label>
+      <input type="email" id="input-email" placeholder="john@example.com">
+      <div class="field-error" id="err-email">Please enter a valid email.</div>
+    </div>
+    <div class="field">
+      <label for="input-phone">Cell Phone Number</label>
+      <input type="tel" id="input-phone" placeholder="(555) 123-4567">
+      <div class="field-error" id="err-phone">Please enter a valid phone number.</div>
+    </div>
+
+    <div class="consent-row">
+      <input type="checkbox" id="input-consent">
+      <label for="input-consent">Send me Daily Armor Scripture Charges via SMS. Message &amp; data rates may apply. Reply STOP to opt out anytime.</label>
+    </div>
+
+    <button class="btn-primary btn-full" id="btn-unlock">Unlock My Results</button>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  const QUESTIONS = [
+    { id:1,  type:'neg', text:"How often do you experience frustration at yourself for doing something that violates your values?" },
+    { id:2,  type:'neg', text:"How often do you feel inconsistency costs you the results you want in business and life?" },
+    { id:3,  type:'neg', text:"How satisfied are you with your success in life if you make no change in your habits in the next year?" },
+    { id:4,  type:'neg', text:"How much regret will you live with if you make no change to your habits in the next year?" },
+    { id:5,  type:'pos', text:"Are you willing to receive real accountability and challenge to help you bridge the gaps in your integrity, build consistency, and become the leader that actually achieves his goals?" },
+    { id:6,  type:'neg', text:"How often do you feel procrastination costs you your productivity?" },
+    { id:7,  type:'neg', text:"How often would you say that vices, bad habits, and unhealthy behavior patterns are stealing from your development and success as a man?" },
+    { id:8,  type:'pos', text:"To what degree are you receiving accountability on your habits and goals?" },
+    { id:9,  type:'pos', text:"How much more effective do you think you would be as a leader if you were able to consistently hold to the standards you know you should have for your faith, fitness, and finances?" },
+    { id:10, type:'pos', text:"How much more could you accomplish in the next 365 days if you eliminated the habits that steal your time and doubled down on the ones that kept you healthy and productive?" },
+    { id:11, type:'pos', text:"How often are you satisfied with the day's work that you have completed?" },
+    { id:12, type:'neg', text:"How often do you experience regret or shame at the end of the day because of bad habits and mismanaged time?" },
+    { id:13, type:'neg', text:"How often do you ask yourself the question: \"If only I could overcome this habit\"?" },
+    { id:14, type:'neg', text:"How often do you ask yourself the question: \"If only I could stay consistent\"?" },
+    { id:15, type:'neg', text:"How often do you wonder what would be possible for you if you eliminated distraction and became laser focused on doing the right things?" },
+    { id:16, type:'neg', text:"How often are you doing the minimum things necessary to make progress on your goals and grow as a leader?" },
+    { id:17, type:'neg', text:"How much time are you wasting on bad habits and distractions per week?" },
+  ];
+
+  const OPTIONS = ['Always','Often','Neutral','Seldom','Never'];
+  const NEG_POINTS = { Always:1, Often:2, Neutral:3, Seldom:4, Never:5 };
+  const POS_POINTS = { Always:5, Often:4, Neutral:3, Seldom:2, Never:1 };
+
+  const ARCHETYPES = [
+    {
+      min:0, max:35,
+      key:'compromising',
+      title:'The Compromising Leader',
+      subtitle:'Critical Integrity & Execution Gap',
+      mirror:"Public ambition is currently outstripping your private discipline. You are carrying heavy internal drag from mismanaged habits, procrastination, or secret compromise that erode your spiritual authority, confidence, and focus.",
+      cost:"Left unaddressed, this gap compounds. Every week you operate from compromise instead of conviction is a week of trust, energy, and momentum you won't get back — at home, in your business, and in your own mind.",
+      actions:[
+        "Name the one habit doing the most damage and bring it into the light with someone else.",
+        "Install a daily non-negotiable — one act of discipline before anything else.",
+        "Get inside real accountability. Willpower alone has already shown its limits."
+      ],
+      ctaText:"Apply for 1:1 Leadership Coaching",
+      ctaLink:"https://thecitadel.app/coaching"
+    },
+    {
+      min:36, max:60,
+      key:'divided',
+      title:'The Divided Leader',
+      subtitle:'Moderate Trajectory Drag',
+      mirror:"You operate in volatile cycles — high performance in business or fitness, followed by sudden drops in private discipline. Private friction is leaking energy across your entire life, holding you back from operating at full capacity.",
+      cost:"The swings feel manageable now, but they're setting your ceiling. Every relapse into old patterns resets progress you've already fought for, and the gap between your best week and your worst week is where opportunity quietly slips away.",
+      actions:[
+        "Track the trigger points where your discipline consistently breaks down.",
+        "Replace one volatile habit with a fixed, repeatable routine this week.",
+        "Join a structure built for consistency, not just motivation."
+      ],
+      ctaText:"Start 7-Day Free Trial of The Citadel",
+      ctaLink:"https://thecitadel.app/trial"
+    },
+    {
+      min:61, max:84,
+      key:'promising',
+      title:'The Promising Leader',
+      subtitle:'High Standard, Minor Friction',
+      mirror:"You have built strong foundations, solid values, and consistent momentum. However, subtle distractions or a lack of high-level sharpening keep you from stepping into full executive mastery and unshakeable peace.",
+      cost:"The gap here is small but it's expensive — it's the difference between good and exceptional. Minor friction left unresolved is what keeps strong men from ever reaching the ceiling they're actually capable of.",
+      actions:[
+        "Identify the single subtle distraction quietly capping your output.",
+        "Bring your standards to a peer group operating at your level or higher.",
+        "Sharpen your systems — small optimizations compound fastest from here."
+      ],
+      ctaText:"Join The Citadel App & Brotherhood",
+      ctaLink:"https://thecitadel.app/join"
+    },
+    {
+      min:85, max:100,
+      key:'integrous',
+      title:'The Integrous Leader',
+      subtitle:'Peak Alignment & Stewardship',
+      mirror:"Your private habits closely reflect your public conviction. You lead with clarity, discipline, and active accountability across faith, fitness, and work, operating with zero hidden baggage.",
+      cost:"Your risk now isn't compromise — it's isolation. Men at this level plateau when they stop being sharpened by others. Staying here requires community, not just willpower.",
+      actions:[
+        "Start mentoring one man who's a few steps behind you.",
+        "Stay inside a brotherhood that keeps you sharp, not comfortable.",
+        "Protect your standard — audit yourself again in 90 days."
+      ],
+      ctaText:"Join the Free Leadership Community",
+      ctaLink:"https://skool.com/yourgroup"
+    }
+  ];
+
+  let current = 0;
+  const answers = new Array(QUESTIONS.length).fill(null);
+
+  const $ = id => document.getElementById(id);
+  const views = {
+    welcome: $('view-welcome'),
+    quiz: $('view-quiz'),
+    results: $('view-results')
+  };
+
+  function showView(name){
+    Object.values(views).forEach(v => v.classList.remove('active'));
+    views[name].classList.add('active');
+  }
+
+  function renderQuestion(){
+    const q = QUESTIONS[current];
+    $('qnum').textContent = current + 1;
+    $('qpercent').textContent = Math.round(((current+1)/QUESTIONS.length)*100) + '%';
+    $('progress-fill').style.width = (((current+1)/QUESTIONS.length)*100) + '%';
+    $('question-text').textContent = q.text;
+
+    const wrap = $('options-wrap');
+    wrap.innerHTML = '';
+    OPTIONS.forEach((opt, i) => {
+      const id = 'opt-' + current + '-' + i;
+      const div = document.createElement('div');
+      div.className = 'option';
+      const checked = answers[current] === opt ? 'checked' : '';
+      div.innerHTML = `
+        <input type="radio" name="q${current}" id="${id}" value="${opt}" ${checked}>
+        <label for="${id}"><span>${opt}</span><span class="dot"></span></label>
+      `;
+      wrap.appendChild(div);
+      const input = div.querySelector('input');
+      input.addEventListener('change', () => selectAnswer(opt));
+    });
+
+    $('btn-prev').disabled = current === 0;
+  }
+
+  function selectAnswer(opt){
+    answers[current] = opt;
+    setTimeout(() => {
+      if (current < QUESTIONS.length - 1){
+        current++;
+        renderQuestion();
+      } else {
+        openModal();
+      }
+    }, 280);
+  }
+
+  $('btn-begin').addEventListener('click', () => {
+    showView('quiz');
+    renderQuestion();
+  });
+
+  $('btn-prev').addEventListener('click', () => {
+    if (current > 0){
+      current--;
+      renderQuestion();
+    }
+  });
+
+  function openModal(){
+    $('modal-overlay').classList.add('active');
+  }
+  function closeModal(){
+    $('modal-overlay').classList.remove('active');
+  }
+
+  function validateEmail(v){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  }
+  function validatePhone(v){
+    const digits = v.replace(/\D/g,'');
+    return digits.length >= 10;
+  }
+
+  $('btn-unlock').addEventListener('click', () => {
+    const name = $('input-name').value.trim();
+    const email = $('input-email').value.trim();
+    const phone = $('input-phone').value.trim();
+
+    let valid = true;
+    $('err-name').style.display = name ? 'none' : 'block';
+    if (!name) valid = false;
+
+    $('err-email').style.display = validateEmail(email) ? 'none' : 'block';
+    if (!validateEmail(email)) valid = false;
+
+    $('err-phone').style.display = validatePhone(phone) ? 'none' : 'block';
+    if (!validatePhone(phone)) valid = false;
+
+    if (!valid) return;
+
+    const consent = $('input-consent').checked;
+    const result = computeResult();
+
+    const payload = {
+      first_name: name,
+      email: email,
+      phone: phone,
+      sms_consent: consent,
+      integrity_score: result.score,
+      archetype: result.archetype.title,
+      archetype_key: result.archetype.key,
+      answers: answers,
+      timestamp: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem('leadership_integrity_audit_lead', JSON.stringify(payload));
+    } catch(e){ /* storage unavailable */ }
+
+    console.log('WEBHOOK_PAYLOAD::LeadershipIntegrityAudit', JSON.stringify(payload, null, 2));
+
+    closeModal();
+    renderResults(result);
+    showView('results');
+  });
+
+  function computeResult(){
+    let raw = 0;
+    QUESTIONS.forEach((q, i) => {
+      const ans = answers[i];
+      raw += (q.type === 'neg') ? NEG_POINTS[ans] : POS_POINTS[ans];
+    });
+    const score = Math.round(((raw - 17) / 68) * 100);
+    const clamped = Math.max(0, Math.min(100, score));
+    const archetype = ARCHETYPES.find(a => clamped >= a.min && clamped <= a.max) || ARCHETYPES[0];
+    return { raw, score: clamped, archetype };
+  }
+
+  function renderResults(result){
+    const { score, archetype } = result;
+
+    $('archetype-badge').textContent = archetype.subtitle;
+    $('archetype-title').textContent = archetype.title;
+    $('archetype-subtitle').textContent = 'Score: ' + score + '% Integrity Alignment';
+    $('mirror-text').textContent = archetype.mirror;
+    $('cost-text').textContent = archetype.cost;
+
+    const list = $('action-list');
+    list.innerHTML = '';
+    archetype.actions.forEach(a => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="mark">→</span><span>${a}</span>`;
+      list.appendChild(li);
+    });
+
+    const ctaBtn = $('btn-final-cta');
+    ctaBtn.textContent = archetype.ctaText;
+    ctaBtn.onclick = () => window.open(archetype.ctaLink, '_blank');
+
+    // animate score number
+    const numEl = $('score-num');
+    let n = 0;
+    const duration = 1200;
+    const start = performance.now();
+    function tick(t){
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      numEl.textContent = Math.round(eased * score);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // animate ring
+    const circumference = 2 * Math.PI * 80;
+    const offset = circumference - (score / 100) * circumference;
+    const ring = $('ring-fill');
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = circumference;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = offset;
+      });
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>
